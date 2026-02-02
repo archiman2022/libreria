@@ -1,0 +1,67 @@
+.sw-gantt {
+  color: #fff;
+}
+.sw-gantt * {
+  color: #fff;
+  background-color: transparent !important;
+}
+.sw-gantt svg text {
+  fill: #fff !important;
+}
+.sw-gantt .bar-progress {
+  fill: rgb(59 130 246 / 0.8);
+}
+.sw-gantt .bar {
+  stroke: rgb(148 163 184 / 0.4);
+}
+.sw-gantt .grid,
+.sw-gantt .grid-header,
+.sw-gantt .calendar,
+.sw-gantt .taskListWrapper,
+.sw-gantt .taskList {
+  background-color: transparent !important;
+}
+.sw-gantt .grid-background {
+  fill: transparent !important;
+}
+.sw-gantt .gridBackground {
+  fill: transparent !important;
+}
+.sw-gantt .ganttWrapper,
+.sw-gantt .chartWrapper {
+  background-color: transparent !important;
+}
+.sw-gantt svg {
+  background-color: transparent !important;
+}
+.sw-gantt .verticalLine,
+.sw-gantt .horizontalLine {
+  stroke: rgba(255, 255, 255, 0.15) !important;
+}
+.sw-gantt .tooltip {
+  background-color: transparent !important;
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+.sw-gantt .taskListTable th,
+.sw-gantt .taskListTable td {
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  background-color: transparent !important;
+}
+
+/* Theme overrides */
+.theme-blue h3,
+.theme-olive h3 {
+  color: #ffffff !important;
+}
+
+.theme-blue p,
+.theme-olive p {
+  color: #d1d5db !important; /* gray-300 */
+}
+
+.theme-blue .text-muted-foreground,
+.theme-olive .text-muted-foreground {
+  color: #9ca3af !important; /* gray-400 */
+}
