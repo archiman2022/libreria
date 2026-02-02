@@ -11,7 +11,7 @@ import SectionCard from './components/ui/SectionCard'
 import { BadgeMenu, BadgeMenuLink, type BadgeMenuItem } from './components/ui/BadgeMenu'
 import { GruppoUtility } from './components/ui/GruppoUtility'
 import './sw-ui/styles.css'
-import { LayoutDashboard, Settings, FileText, User, ChevronRight, Palette, Monitor, Tablet, Smartphone } from 'lucide-react'
+import { LayoutDashboard, Settings, FileText, User, ChevronRight, Palette, Monitor, Tablet, Smartphone, Menu, Bell, CircleHelp, LogOut } from 'lucide-react'
 import { cn } from './lib/utils'
 
 function App() {
@@ -19,17 +19,23 @@ function App() {
   const [theme, setTheme] = useState<'blue' | 'olive'>('olive')
   const [viewMode, setViewMode] = useState<'desktop' | 'tablet' | 'mobile'>('desktop')
   const [containerWidth, setContainerWidth] = useState<string>('100%')
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [showMobileThemeMenu, setShowMobileThemeMenu] = useState(false)
+
+  const isMobile = viewMode === 'mobile'
 
   useEffect(() => {
     switch (viewMode) {
       case 'desktop':
         setContainerWidth('100%')
+        setMobileMenuOpen(false)
         break
       case 'tablet':
-        setContainerWidth('820px') // Max width for tablet as requested
+        setContainerWidth('820px')
+        setMobileMenuOpen(false)
         break
       case 'mobile':
-        setContainerWidth('402px') // Max width for mobile as requested
+        setContainerWidth('402px')
         break
     }
   }, [viewMode])
@@ -114,7 +120,7 @@ function App() {
       {/* Main App Container */}
       <div 
         className={cn(
-          "flex flex-col h-full bg-[#050505] transition-all duration-300 ease-in-out shadow-2xl relative border-x border-white/5",
+          "flex flex-col flex-1 min-h-0 bg-[#050505] transition-all duration-300 ease-in-out shadow-2xl relative border-x border-white/5 no-scrollbar",
           viewMode !== 'desktop' && "my-4 rounded-xl border border-white/10 overflow-hidden"
         )}
         style={{ width: containerWidth, maxWidth: '100%' }}
@@ -122,7 +128,7 @@ function App() {
       <HeaderDesktop 
         className="bg-black border-b border-white/10 shrink-0"
         left={
-          <div className="pl-3">
+          <div className="flex items-center gap-4 pl-3">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 47.4 42.72" className="h-10 w-auto">
               <defs>
                 <style>{`.cls-1{fill:#fff;}.cls-2{fill:none;stroke:#fff;stroke-miterlimit:10;}`}</style>
@@ -136,53 +142,249 @@ function App() {
             </svg>
           </div>
         }
-        right={<GruppoUtility onThemeSelect={setTheme} />}
+        right={
+          !isMobile ? <GruppoUtility onThemeSelect={setTheme} /> : (
+            <div className="flex items-center gap-2">
+              <button 
+                className="text-white hover:text-gray-300 transition-colors relative mr-2"
+                aria-label="Notifications"
+              >
+                <Bell className="w-5 h-5" />
+                <span className="absolute -top-1 -right-1 flex h-3 w-3 items-center justify-center rounded-full bg-[#e30613] text-[8px] font-bold text-white">
+                  2
+                </span>
+              </button>
+              <button 
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="text-white p-2 hover:bg-white/10 rounded-md mr-2"
+              >
+                <Menu className="w-6 h-6" />
+              </button>
+            </div>
+          )
+        }
         heightClass="h-[70px]"
       />
-      
-      <div className="flex flex-1 overflow-hidden">
-        <CollapsibleSidebar 
-          className={cn(theme === 'blue' ? 'bg-black' : '')}
-          items={sidebarItems} 
-          collapsed={collapsed}
-          onCollapsedChange={setCollapsed}
-          header={
-            <div className={cn("h-10 flex items-center w-full justify-start", !collapsed && "gap-3")}>
-              {!collapsed && (
-                <span className="text-white text-sm font-bold truncate">
-                  MARIO ROSSI
-                </span>
-              )}
-              <div className="w-10 h-10 shrink-0 rounded-full bg-gray-800 border border-white/10 flex items-center justify-center text-xs font-bold text-white">
-                MR
-              </div>
-            </div>
-          }
-        />
-        
-        <div className="flex-1 flex flex-col h-full overflow-hidden">
-          <StandardPageLayout
-            title="LIBRERIA SOURCEWORKS"
-            subtitle="Playground di test"
-            theme={theme}
-            className="min-h-full h-auto overflow-auto"
-          >
-            <div className="p-6 space-y-8 w-full">
-            <SectionCard title="Badge Menu Demo">
-              <div className="p-10 bg-transparent border-0 rounded-xl flex justify-center">
-                 <BadgeMenu items={menuItems} />
-              </div>
-            </SectionCard>
 
-            <SectionCard title="UI Components">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar">
+        <div className="min-h-full flex flex-col">
+          <div className="flex flex-1 relative">
+            {/* Mobile Sidebar Overlay */}
+            {isMobile && mobileMenuOpen && (
+              <div 
+                className="absolute inset-0 bg-black/50 z-40"
+                onClick={() => setMobileMenuOpen(false)}
+              />
+            )}
+
+            {/* Mobile Sidebar */}
+            {isMobile && (
+              <div className={cn(
+                "absolute top-0 right-0 h-full w-[280px] z-50 transform transition-transform duration-300 ease-in-out border-l border-white/10 flex flex-col shadow-2xl",
+                theme === 'blue' ? 'bg-black' : 'bg-[#2a363b]',
+                mobileMenuOpen ? "translate-x-0" : "translate-x-full"
+              )}>
+                {/* Mobile Menu Content */}
+                <div className="p-6 flex flex-col gap-6">
+                  <div className="flex items-center gap-3 pb-6 border-b border-white/10">
+                    <div className="w-10 h-10 shrink-0 rounded-full bg-gray-800 border border-white/10 flex items-center justify-center text-xs font-bold text-white">
+                      MR
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-white font-bold">MARIO ROSSI</span>
+                      <span className="text-gray-400 text-xs">Utente</span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                    {sidebarItems.map((item) => (
+                      <a 
+                        key={item.key}
+                        href={item.to}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex items-center gap-3 text-gray-300 hover:text-white py-2"
+                      >
+                        {item.icon}
+                        <span>{item.label}</span>
+                      </a>
+                    ))}
+                  </div>
+
+                  <div className="mt-auto border-t border-white/10 pt-6 flex flex-col gap-4">
+                    <button 
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex items-center gap-3 text-gray-300 hover:text-white py-2"
+                    >
+                      <CircleHelp className="w-5 h-5" />
+                      <span>Aiuto</span>
+                    </button>
+
+                    <div className="flex flex-col gap-2">
+                      <button 
+                        onClick={() => setShowMobileThemeMenu(!showMobileThemeMenu)}
+                        className="flex items-center gap-3 text-gray-300 hover:text-white py-2 justify-between w-full"
+                      >
+                        <div className="flex items-center gap-3">
+                          <Palette className="w-5 h-5" />
+                          <span>Tema</span>
+                        </div>
+                        <ChevronRight className={cn("w-4 h-4 transition-transform", showMobileThemeMenu ? "rotate-90" : "")} />
+                      </button>
+
+                      {showMobileThemeMenu && (
+                        <div className="pl-8 flex flex-col gap-2">
+                          <button 
+                            onClick={() => setTheme('blue')}
+                            className={cn("text-sm text-left py-1", theme === 'blue' ? "text-white font-bold" : "text-gray-400")}
+                          >
+                            Blue
+                          </button>
+                          <button 
+                            onClick={() => setTheme('olive')}
+                            className={cn("text-sm text-left py-1", theme === 'olive' ? "text-white font-bold" : "text-gray-400")}
+                          >
+                            Olive
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="h-px bg-white/10" />
+
+                    <button
+                      onClick={() => {
+                        console.log('Profilo')
+                        setMobileMenuOpen(false)
+                      }}
+                      className="flex items-center gap-3 text-gray-300 hover:text-white py-2"
+                    >
+                      <User className="w-5 h-5" />
+                      <span>Profilo</span>
+                    </button>
+
+                    <button
+                      onClick={() => {
+                        console.log('Esci')
+                        setMobileMenuOpen(false)
+                      }}
+                      className="flex items-center gap-3 text-gray-300 hover:text-white py-2"
+                    >
+                      <LogOut className="w-5 h-5" />
+                      <span>Esci</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Desktop/Tablet Sidebar */}
+            {!isMobile && (
+              <CollapsibleSidebar 
+                className={cn(theme === 'blue' ? 'bg-black' : '', 'sticky top-0 shrink-0', viewMode === 'tablet' ? 'h-[calc(100vh-102px)]' : 'h-[calc(100vh-70px)]')}
+                items={sidebarItems} 
+                collapsed={collapsed}
+                onCollapsedChange={setCollapsed}
+                header={
+                  <div className={cn("h-10 flex items-center w-full justify-start", !collapsed && "gap-3")}>
+                    {!collapsed && (
+                      <span className="text-white text-sm font-bold truncate">
+                        MARIO ROSSI
+                      </span>
+                    )}
+                    <div className="w-10 h-10 shrink-0 rounded-full bg-gray-800 border border-white/10 flex items-center justify-center text-xs font-bold text-white">
+                      MR
+                    </div>
+                  </div>
+                }
+              />
+            )}
+
+            <div className="flex-1 min-h-0">
+              <StandardPageLayout
+                title="LIBRERIA SOURCEWORKS"
+                subtitle="Playground di test"
+                theme={theme}
+                titleClassName={viewMode === 'tablet' ? 'TitoliTablet' : viewMode === 'mobile' ? 'TitoliMobile' : undefined}
+                className="flex-none"
+              >
+                <div className="md:p-6 space-y-8 w-full">
+            {/* Badge Menu Demo */}
+            {viewMode === 'desktop' ? (
+              <SectionCard title="Badge Menu Demo">
+                <div className="p-4 md:p-10 bg-transparent border-0 rounded-xl flex justify-center">
+                   <BadgeMenu items={menuItems} />
+                </div>
+              </SectionCard>
+            ) : (
+              <div className="px-[10px] pb-6">
+                <h1 className="text-base font-black text-white uppercase tracking-tight mb-2 break-words px-0">Badge Menu Demo</h1>
+                <div className="bg-transparent border-0 rounded-xl flex justify-center">
+                   <BadgeMenu items={menuItems} />
+                </div>
+              </div>
+            )}
+
+            {/* UI Components */}
+            {viewMode === 'desktop' ? (
+              <SectionCard title="UI Components">
+                <div className="flex flex-col gap-6 auto-rows-fr">
+                  
+                  <Card className="flex flex-col lg:flex-col gap-0 lg:gap-0">
+                    <CardHeader className="w-full shrink-0">
+                      <CardTitle>Buttons</CardTitle>
+                      <CardDescription>Varianti dei bottoni</CardDescription>
+                    </CardHeader>
+                    <CardContent className="flex flex-wrap gap-2 w-full pt-0">
+                      <Button>Default</Button>
+                      <Button variant="secondary">Secondary</Button>
+                      <Button variant="destructive">Destructive</Button>
+                      <Button variant="outline">Outline</Button>
+                      <Button variant="ghost">Ghost</Button>
+                      <Button variant="link">Link</Button>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="flex flex-col lg:flex-col gap-0 lg:gap-0">
+                    <CardHeader className="w-full shrink-0">
+                      <CardTitle>Inputs</CardTitle>
+                      <CardDescription>Campi di input</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-2 w-full pt-0">
+                      <Input placeholder="Default input" />
+                      <Input type="password" placeholder="Password" />
+                      <Input disabled placeholder="Disabled" />
+                    </CardContent>
+                  </Card>
+
+                  <Card className="flex flex-col lg:flex-col gap-0 lg:gap-0">
+                    <CardHeader className="w-full shrink-0">
+                      <CardTitle>Tabs</CardTitle>
+                      <CardDescription>Navigazione a schede</CardDescription>
+                    </CardHeader>
+                    <CardContent className="w-full pt-0">
+                      <Tabs defaultValue="account" className="w-full">
+                        <TabsList className="w-full h-auto flex-wrap gap-1 bg-transparent border border-white/10 p-1">
+                          <TabsTrigger value="account" className="flex-1 min-w-[120px]">Account</TabsTrigger>
+                          <TabsTrigger value="password" className="flex-1 min-w-[120px]">Password</TabsTrigger>
+                        </TabsList>
+                        <TabsContent value="account">Make changes to your account here.</TabsContent>
+                        <TabsContent value="password">Change your password here.</TabsContent>
+                      </Tabs>
+                    </CardContent>
+                  </Card>
+
+                </div>
+              </SectionCard>
+            ) : (
+              <div className="px-[10px] space-y-6 pb-6">
+                <h1 className="text-base font-black text-white uppercase tracking-tight mb-2 break-words px-0">UI Components</h1>
                 
-                <Card>
-                  <CardHeader>
+                <Card className="flex flex-col sm:flex-row gap-0 sm:gap-6">
+                  <CardHeader className="sm:w-1/3 shrink-0">
                     <CardTitle>Buttons</CardTitle>
                     <CardDescription>Varianti dei bottoni</CardDescription>
                   </CardHeader>
-                  <CardContent className="flex flex-wrap gap-2">
+                  <CardContent className="flex flex-wrap gap-2 sm:w-2/3 pt-0 sm:pt-6">
                     <Button>Default</Button>
                     <Button variant="secondary">Secondary</Button>
                     <Button variant="destructive">Destructive</Button>
@@ -192,47 +394,53 @@ function App() {
                   </CardContent>
                 </Card>
 
-                <Card>
-                  <CardHeader>
+                <Card className="flex flex-col sm:flex-row gap-0 sm:gap-6">
+                  <CardHeader className="sm:w-1/3 shrink-0">
                     <CardTitle>Inputs</CardTitle>
                     <CardDescription>Campi di input</CardDescription>
                   </CardHeader>
-                  <CardContent className="space-y-2">
+                  <CardContent className="space-y-2 sm:w-2/3 pt-0 sm:pt-6">
                     <Input placeholder="Default input" />
                     <Input type="password" placeholder="Password" />
                     <Input disabled placeholder="Disabled" />
                   </CardContent>
                 </Card>
 
-                <Card>
-                  <CardHeader>
+                <Card className="flex flex-col sm:flex-row gap-0 sm:gap-6">
+                  <CardHeader className="sm:w-1/3 shrink-0">
                     <CardTitle>Tabs</CardTitle>
                     <CardDescription>Navigazione a schede</CardDescription>
                   </CardHeader>
-                  <CardContent>
-                    <Tabs defaultValue="account" className="w-[400px]">
-                      <TabsList>
-                        <TabsTrigger value="account">Account</TabsTrigger>
-                        <TabsTrigger value="password">Password</TabsTrigger>
+                  <CardContent className="sm:w-2/3 pt-0 sm:pt-6">
+                    <Tabs defaultValue="account" className="w-full">
+                      <TabsList className="w-full h-auto flex-wrap gap-1 bg-transparent border border-white/10 p-1">
+                        <TabsTrigger value="account" className="flex-1 min-w-[120px]">Account</TabsTrigger>
+                        <TabsTrigger value="password" className="flex-1 min-w-[120px]">Password</TabsTrigger>
                       </TabsList>
                       <TabsContent value="account">Make changes to your account here.</TabsContent>
                       <TabsContent value="password">Change your password here.</TabsContent>
                     </Tabs>
                   </CardContent>
                 </Card>
-
               </div>
-            </SectionCard>
+            )}
           </div>
-        </StandardPageLayout>
+                </StandardPageLayout>
+
+                <div className="flex-1" />
+              </div>
+            </div>
+
+            <FooterDesktop 
+              className="shrink-0"
+              left={<span>© 2026</span>}
+              center={<span>Center</span>}
+              right={<span>Right</span>}
+              heightClass="h-[70px]"
+            />
+          </div>
       </div>
-    </div>
-      <FooterDesktop 
-        left={<span>© 2026</span>}
-        center={<span>Center</span>}
-        right={<span>Right</span>}
-        heightClass="h-[70px]"
-      />
+
     </div>
     </div>
   )
