@@ -70,6 +70,16 @@
   color: #ffffff !important;
 }
 
+.theme-blue button[data-variant="ghost"],
+.theme-blue button[data-variant="link"] {
+  color: #ffffff !important;
+}
+
+.theme-blue button[data-variant="ghost"]:hover,
+.theme-blue button[data-variant="link"]:hover {
+  color: #000000 !important;
+}
+
 /* Hide scrollbar for Chrome, Safari and Opera */
 .no-scrollbar::-webkit-scrollbar {
     display: none;

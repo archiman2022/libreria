@@ -70,7 +70,7 @@ export const BadgeMenu: React.FC<BadgeMenuProps> = ({ items, className }) => {
                   transition={{ duration: 0.15, ease: "easeOut" }}
                   className="absolute top-full left-0 mt-2 min-w-[220px] z-50 origin-top-left"
                 >
-                  <div className="bg-white/40 backdrop-blur-xl border border-white rounded-xl p-1.5 shadow-2xl flex flex-col gap-0.5 overflow-hidden">
+                  <div className="bg-white/30 backdrop-blur-xl border border-white rounded-xl p-1.5 shadow-2xl flex flex-col gap-0.5 overflow-hidden">
                     {item.content}
                   </div>
                 </motion.div>
